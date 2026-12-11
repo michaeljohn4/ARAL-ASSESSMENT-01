@@ -2,109 +2,92 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARAL Reading Plus - Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ARAL Reading Plus - Start</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
     body {
         margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center;
         font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #dff3ff, #ffffff);
+        text-align: center; padding: 20px;
     }
     .card {
-        background: white; padding: 60px 40px; border-radius: 30px; text-align: center;
-        box-shadow: 0 20px 40px rgba(0,116,189,0.15); border: 5px solid #0074BD;
-        max-width: 450px; width: 90%; position: relative;
+        background: white; padding: 40px 30px; border-radius: 24px;
+        box-shadow: 0 15px 35px rgba(0,116,189,0.15); border: 4px solid #0074BD;
+        max-width: 400px; width: 90%;
     }
-    h1 { color: #0074BD; margin-bottom: 5px; font-size: 32px; }
-    p { color: #666; margin-bottom: 40px; font-size: 16px; }
+    h1 { color: #0074BD; margin-bottom: 10px; font-size: 28px; }
+    p { color: #555; margin-bottom: 25px; font-size: 16px; line-height: 1.5; }
     
-    /* Centered Student Button */
-    .student-btn {
-        display: inline-block;
-        background: #0074BD; color: white; 
-        padding: 20px 40px; border-radius: 50px;
-        text-decoration: none; font-weight: 800; font-size: 20px;
-        box-shadow: 0 10px 0 #00548a; transition: transform 0.1s;
+    /* The Magic Button */
+    .start-btn {
+        display: block; width: 100%; padding: 18px;
+        background: #0074BD; color: white;
+        border-radius: 16px; text-decoration: none;
+        font-weight: 800; font-size: 18px;
+        box-shadow: 0 8px 0 #00548a; transition: transform 0.1s;
         cursor: pointer; border: none; font-family: inherit;
+        margin-bottom: 15px;
     }
-    .student-btn:active { transform: translateY(10px); box-shadow: none; }
+    .start-btn:active { transform: translateY(8px); box-shadow: none; }
     
-    /* Small Teacher Icon (Bottom Right) */
-    .teacher-icon {
-        position: absolute; bottom: 15px; right: 15px;
-        width: 50px; height: 50px;
-        background: #f0f4f8; color: #0074BD;
-        border-radius: 50%; border: 2px solid #0074BD;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 24px; cursor: pointer;
-        box-shadow: 0 4px 0 #dbe7f0; transition: transform 0.1s;
-        text-decoration: none;
+    /* Teacher Link */
+    .teacher-link {
+        display: inline-block; margin-top: 10px; color: #0074BD;
+        font-size: 14px; font-weight: 600; text-decoration: none; opacity: 0.7;
     }
-    .teacher-icon:active { transform: translateY(4px); box-shadow: none; }
-
-    /* Password Modal */
-    #modal {
-        position: absolute; inset: 0; background: rgba(255,255,255,0.98);
-        border-radius: 25px; display: none; flex-direction: column;
-        align-items: center; justify-content: center; z-index: 10;
+    
+    /* Warning Box for Messenger Users */
+    #warningBox {
+        background: #fff3cd; border: 2px solid #ffeeba; color: #856404;
+        padding: 15px; border-radius: 12px; margin-bottom: 20px;
+        font-size: 14px; display: none;
     }
-    #modal input {
-        padding: 15px; border: 3px solid #0074BD; border-radius: 12px;
-        font-size: 18px; text-align: center; margin-bottom: 15px; width: 70%;
-        font-family: inherit; outline: none;
-    }
-    #modal button {
-        background: #0074BD; color: white; border: none; padding: 12px 25px;
-        border-radius: 10px; cursor: pointer; font-weight: bold; font-family: inherit;
-        font-size: 16px;
-    }
-    #error { color: red; font-size: 13px; margin-top: 10px; display: none; font-weight: 600; }
-    .cancel-text { margin-top: 15px; font-size: 12px; cursor: pointer; color: #888; }
 </style>
 </head>
 <body>
+
     <div class="card">
         <h1>ARAL Reading Plus</h1>
-        <p>Key Stage 2 Check-in Assessment</p>
         
-        <!-- CENTERED STUDENT BUTTON -->
-        <a href="identify.html" class="student-btn">Start Assessment</a>
-
-        <!-- SMALL TEACHER ICON (Bottom Right) -->
-        <div class="teacher-icon" onclick="showLogin()" title="Teacher Login">
-            🔒
+        <!-- Warning only shows if in Messenger -->
+        <div id="warningBox">
+            ⚠️ <b>Important:</b> You are in Messenger.<br>
+            Tap the button below to open in your browser so your score is saved!
         </div>
 
-        <!-- Hidden Password Modal -->
-        <div id="modal">
-            <h3 style="margin:0 0 20px 0; color:#0074BD;">Teacher Access</h3>
-            <input type="password" id="passInput" placeholder="Enter Password" onkeydown="if(event.key==='Enter') checkPass()">
-            <button onclick="checkPass()">Unlock Settings</button>
-            <div id="error">Incorrect Password</div>
-            <div class="cancel-text" onclick="hideLogin()">Cancel</div>
-        </div>
+        <p>Select your role to continue</p>
+        
+        <!-- This button triggers the browser open -->
+        <button class="start-btn" onclick="openInBrowser()">🎓 Student Start</button>
+        
+        <a href="admin.html" class="teacher-link">🔒 Teacher Login</a>
     </div>
 
     <script>
-        function showLogin() {
-            document.getElementById('modal').style.display = 'flex';
-            document.getElementById('passInput').value = '';
-            document.getElementById('passInput').focus();
-            document.getElementById('error').style.display = 'none';
+        // Check if we are in an in-app browser (Messenger, Facebook, etc.)
+        function isInApp() {
+            const ua = navigator.userAgent || navigator.vendor || window.opera;
+            return /FBAN|FBAV|Instagram|Snapchat|TikTok|Line|WhatsApp/i.test(ua);
         }
 
-        function hideLogin() {
-            document.getElementById('modal').style.display = 'none';
+        if (isInApp()) {
+            document.getElementById('warningBox').style.display = 'block';
         }
 
-        function checkPass() {
-            const pass = document.getElementById('passInput').value;
-            if (pass === 'SirMikel') {
-                window.location.href = 'admin.html';
-            } else {
-                document.getElementById('error').style.display = 'block';
-                document.getElementById('passInput').value = '';
-            }
+        function openInBrowser() {
+            // Get the current URL
+            const url = window.location.href.replace('index.html', 'identify.html');
+            
+            // Try to force open in system browser
+            // This works on most Android/iOS devices when triggered by a user click
+            window.open(url, '_blank');
+            
+            // Fallback: If window.open doesn't work (some apps block it), 
+            // we just redirect normally, but usually the _blank target helps.
+            setTimeout(() => {
+                window.location.href = url;
+            }, 500);
         }
     </script>
 </body>
