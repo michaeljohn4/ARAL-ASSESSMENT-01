@@ -222,7 +222,7 @@ go.addEventListener('click',()=>{
      !confirm(`${name} already has finished assessments (locked).\n\nContinue as this student?`)) return;
   localStorage.setItem('aral_section',secSel.value);
   localStorage.setItem('aral_student',name);
-  location.href='index.html';
+  location.href='assessment.html';  // was 'index.html'
 });
 
 init();
