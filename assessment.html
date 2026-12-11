@@ -15,7 +15,7 @@
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
 body{
-  margin:0; height:100vh; height:100dvh; /* Mobile viewport fix */
+  margin:0; height:100vh; height:100dvh;
   display:flex; align-items:center; justify-content:center; overflow:hidden;
   font-family:var(--font); color:var(--ink);
   background:linear-gradient(135deg,var(--g1),var(--g2));
@@ -24,13 +24,11 @@ body{
 button,input,select{font-family:inherit; touch-action: manipulation;}
 .hidden{display:none!important}
 
-/* STAGE CONTAINER */
 #stage{
   width:100%; height:100%; max-width:1400px;
   background:rgba(255,255,255,.96);
   display:flex; flex-direction:column; position:relative; overflow:hidden;
 }
-/* Desktop styling only */
 @media(min-width:821px){
   #stage{
     width:96%; height:94%; border:4px solid var(--blue); border-radius:24px;
@@ -38,7 +36,6 @@ button,input,select{font-family:inherit; touch-action: manipulation;}
   }
 }
 
-/* HEADER BAR */
 #bar{
   min-height:56px; background:var(--blue); color:#fff;
   display:flex; align-items:center; gap:10px;
@@ -52,7 +49,6 @@ button,input,select{font-family:inherit; touch-action: manipulation;}
 #progress{height:6px;background:#cfe6f5}
 #progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
 
-/* CONTENT AREA */
 #content{
   flex:1; padding:16px; overflow:auto;
   display:flex; flex-direction:column; justify-content:center; align-items:center;
@@ -62,7 +58,6 @@ button,input,select{font-family:inherit; touch-action: manipulation;}
 
 #inner{width:100%; max-width:1200px;}
 
-/* TYPOGRAPHY - RESPONSIVE SIZES */
 h1{font-size:32px; color:var(--blue); text-align:center; margin:0 0 10px; line-height:1.2; font-weight:800}
 h2{font-size:24px; color:var(--blue); text-align:center; margin:0 0 12px; font-weight:700}
 .sub{font-size:16px; text-align:center; margin:0 0 15px; color:#555}
@@ -77,7 +72,6 @@ h2{font-size:24px; color:var(--blue); text-align:center; margin:0 0 12px; font-w
 }
 .note{font-size:16px; margin-top:12px; text-align:center; font-weight:600}
 
-/* Desktop Typography Overrides */
 @media(min-width:821px){
   h1{font-size:56px; margin-bottom:14px;}
   h2{font-size:40px; margin-bottom:18px;}
@@ -88,7 +82,6 @@ h2{font-size:24px; color:var(--blue); text-align:center; margin:0 0 12px; font-w
   .note{font-size:30px; margin-top:18px;}
 }
 
-/* CHOICES - RESPONSIVE GRID */
 .choices{display:grid; grid-template-columns:1fr; gap:12px;}
 @media(min-width:821px){ .choices{grid-template-columns:1fr 1fr; gap:18px;} }
 
@@ -125,7 +118,6 @@ h2{font-size:24px; color:var(--blue); text-align:center; margin:0 0 12px; font-w
   .choice.wrong{box-shadow:0 6px 0 #a51111}
 }
 
-/* CONTROLS */
 #controls{
   min-height:70px; background:#eef4f8;
   display:flex; align-items:center; justify-content:center;
@@ -138,7 +130,7 @@ h2{font-size:24px; color:var(--blue); text-align:center; margin:0 0 12px; font-w
   background:var(--blue); color:#fff; border:none;
   padding:12px 20px; font-size:14px; font-weight:700;
   border-radius:12px; cursor:pointer; box-shadow:0 4px 0 var(--blue-d);
-  flex:1; max-width:160px; /* Prevent buttons from getting too wide on tablet */
+  flex:1; max-width:160px;
 }
 @media(min-width:821px){
   .btn{padding:14px 26px; font-size:20px; border-radius:14px; box-shadow:0 6px 0 var(--blue-d); flex:none; max-width:none;}
@@ -152,7 +144,6 @@ h2{font-size:24px; color:var(--blue); text-align:center; margin:0 0 12px; font-w
   .btn.warn{box-shadow:0 6px 0 #c9a227}
 }
 
-/* TIMER - REPOSITIONED FOR MOBILE */
 #timer{
   position:absolute; top:60px; right:10px; z-index:20;
   background:#fff; border:3px solid var(--blue);
@@ -170,7 +161,6 @@ h2{font-size:24px; color:var(--blue); text-align:center; margin:0 0 12px; font-w
 #ring i{display:block; height:100%; background:var(--blue); width:100%}
 @media(min-width:821px){ #ring{height:6px; margin-top:6px;} }
 
-/* MENU SCREEN */
 #start{
   position:absolute; inset:0; z-index:80;
   background:linear-gradient(150deg,#0074BD,#00a0e0 60%,#7fd4ff);
@@ -243,9 +233,18 @@ h2{font-size:24px; color:var(--blue); text-align:center; margin:0 0 12px; font-w
 }
 @media(min-width:821px){ .lock-note{margin-top:22px; font-size:14px; padding:10px 18px;} }
 
-/* RESULTS */
-.review{width:100%; max-height:40vh; overflow:auto; border:2px solid #dbe7f0; border-radius:14px}
-@media(min-width:821px){ .review{max-height:46vh;} }
+/* RESULTS LAYOUT - STICKY FOOTER */
+.results-container{
+  display:flex; flex-direction:column; height:100%; width:100%;
+}
+.results-scroll{
+  flex:1; overflow:auto; padding-bottom:10px;
+}
+.results-footer{
+  flex-shrink:0; padding-top:15px; margin-top:auto;
+  border-top:2px solid #dbe7f0; background:rgba(255,255,255,0.95);
+}
+.review{width:100%; border:2px solid #dbe7f0; border-radius:14px; margin-bottom:10px;}
 .review div{display:flex; gap:10px; padding:8px 12px; font-size:13px; border-bottom:1px solid #eef4f8}
 @media(min-width:821px){ .review div{gap:12px; padding:10px 14px; font-size:18px;} }
 .review div:last-child{border:none}
@@ -254,7 +253,6 @@ h2{font-size:24px; color:var(--blue); text-align:center; margin:0 0 12px; font-w
 .big{font-size:28px; color:var(--blue); font-weight:800; text-align:center}
 @media(min-width:821px){ .big{font-size:50px;} }
 
-/* Loading overlay */
 #loading{
   position:absolute; inset:0; z-index:90; background:rgba(255,255,255,.9);
   display:flex; align-items:center; justify-content:center; flex-direction:column; gap:15px;
@@ -285,13 +283,11 @@ h2{font-size:24px; color:var(--blue); text-align:center; margin:0 0 12px; font-w
     <button class="btn" id="bNext">Next ▶</button>
   </div>
 
-  <!-- LOADING OVERLAY -->
   <div id="loading" class="hidden">
     <div class="spinner"></div>
     <div style="font-weight:700;color:var(--blue)">Loading assessment...</div>
   </div>
 
-  <!-- MENU -->
   <div id="start">
     <h1>ARAL Reading Plus</h1>
     <p class="sub">Select an assessment to start</p>
@@ -322,9 +318,6 @@ h2{font-size:24px; color:var(--blue); text-align:center; margin:0 0 12px; font-w
 </div>
 
 <script>
-/* ============================================================
-   SETTINGS & STATE
-   ============================================================ */
 const FALLBACK_SETTINGS = {
   font:"'Poppins',system-ui,sans-serif", fsTitle:56, fsSub:30, fsQ:38, fsChoice:30, fsStory:30, fsUI:20,
   lh:1.45, ls:0, align:'justify', boldQ:true, choiceCase:'none',
@@ -339,12 +332,10 @@ let DECK=[], TOTAL_Q=0;
 let S={...FALLBACK_SETTINGS};
 let currentModule='', currentStudent='', currentSection='';
 
-// Identity Guard
 currentStudent = localStorage.getItem('aral_student') || '';
 currentSection = localStorage.getItem('aral_section') || '';
 if(!currentStudent || !currentSection) location.replace('identify.html');
 
-// Lock Helpers
 const doneKey=n=>`aral_completed_${n}`, scoreKey=n=>`aral_scores_${n}`;
 const getDone=n=>JSON.parse(localStorage.getItem(doneKey(n))||'{}');
 const getScores=n=>JSON.parse(localStorage.getItem(scoreKey(n))||'{}');
@@ -379,9 +370,6 @@ function updateMenuStatus(){
   });
 }
 
-/* ============================================================
-   APPLY SETTINGS (CSS Variables handled by media queries now)
-   ============================================================ */
 const root=document.documentElement, $=id=>document.getElementById(id);
 function shade(hex,amt){
   const n=parseInt(hex.slice(1),16); let r=(n>>16)+amt,g=((n>>8)&255)+amt,b=(n&255)+amt;
@@ -396,9 +384,6 @@ function apply(){
   $('score').classList.toggle('hidden',!S.scoreMode);
 }
 
-/* ============================================================
-   SOUND
-   ============================================================ */
 let AC=null;
 function tone(freq,dur,type='sine',delay=0){
   if(!S.sound) return;
@@ -421,9 +406,6 @@ const sfx={
   win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',i*.12))
 };
 
-/* ============================================================
-   ENGINE
-   ============================================================ */
 let idx=0, order=[], answers={}, view=[], started=false;
 let running=false, paused=false, left=0, tick=null, advance=null;
 
@@ -457,8 +439,16 @@ function render(keepView){
   hideTimer();
 
   if(slide.t==='title'){
-    inner.innerHTML=`<h1>${slide.title}</h1><p class="sub">${slide.sub}</p>`;
-    if(idx===order.length-1){ markComplete(currentModule); if(S.scoreMode) inner.innerHTML+=resultsHTML(); sfx.win(); }
+    // Use special layout for final title slide (results)
+    if(idx===order.length-1){
+      markComplete(currentModule);
+      if(S.scoreMode) inner.innerHTML=resultsHTML();
+      else inner.innerHTML=`<h1>${slide.title}</h1><p class="sub">${slide.sub}</p>
+        <div class="results-footer"><button class="btn" style="width:100%;max-width:300px" onclick="location.reload()">Back to Menu</button></div>`;
+      sfx.win();
+    } else {
+      inner.innerHTML=`<h1>${slide.title}</h1><p class="sub">${slide.sub}</p>`;
+    }
   }
   else if(slide.t==='info'){
     inner.innerHTML=`<span class="tag">${slide.part}</span><h2>${slide.title}</h2><p class="sub" style="text-align:justify">${slide.text}</p>`;
@@ -483,6 +473,8 @@ function render(keepView){
   }
   apply();
 }
+
+/* UPDATED RESULTS HTML WITH STICKY FOOTER */
 function resultsHTML(){
   const rows=DECK.filter(s=>s.t==='q').map(s=>{
     const a=answers[s.n]; const mark=!a?'—':(a.correct?'✔':'✘');
@@ -491,12 +483,22 @@ function resultsHTML(){
   }).join('');
   const got=Object.values(answers).filter(a=>a.correct).length;
   const pct=TOTAL_Q?Math.round(got/TOTAL_Q*100):0;
-  return `<p class="sub" style="margin-top:8px">${currentStudent} · ${currentSection}</p>
-  <p class="big" style="margin:14px 0 6px">${got}/${TOTAL_Q} · ${pct}%</p>
-  <p class="sub" style="font-size:14px;color:var(--no);font-weight:700;margin-bottom:10px">
-    🔒 This assessment is now locked.</p>
-  <div class="review">${rows}</div>
-  <button class="btn" style="margin-top:16px;width:100%;max-width:300px" onclick="location.reload()">Back to Menu</button>`;
+  
+  return `<div class="results-container">
+    <div class="results-scroll">
+      <h1>Assessment Complete!</h1>
+      <p class="sub">${currentStudent} · ${currentSection}</p>
+      <p class="big" style="margin:14px 0 6px">${got}/${TOTAL_Q} · ${pct}%</p>
+      <p class="sub" style="font-size:14px;color:var(--no);font-weight:700;margin-bottom:10px">
+        🔒 This assessment is now locked.</p>
+      <div class="review">${rows}</div>
+    </div>
+    <div class="results-footer">
+      <button class="btn" style="width:100%;max-width:400px;font-size:18px;padding:16px" onclick="location.reload()">
+        ← BACK TO MENU
+      </button>
+    </div>
+  </div>`;
 }
 
 function answer(i){
@@ -568,7 +570,6 @@ function markComplete(moduleId){
   sfx.lock();
 }
 
-/* ---------- FETCH DATA FROM SEPARATE JSON FILES ---------- */
 async function startAssessment(moduleId){
   if(!currentStudent){ location.replace('identify.html'); return; }
   if(isLocked(currentStudent,moduleId)){
@@ -581,7 +582,6 @@ async function startAssessment(moduleId){
   const fileName=fileMap[moduleId];
   if(!fileName){ alert('Unknown module.'); return; }
 
-  // Show loading spinner
   $('loading').classList.remove('hidden');
 
   try{
