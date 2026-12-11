@@ -1,0 +1,282 @@
+[
+  {
+    "t": "title",
+    "title": "ARAL READING 1",
+    "sub": "Key Stage 2 Check-in Assessment · Sessions 1–16"
+  },
+  {
+    "t": "info",
+    "part": "Part I",
+    "title": "Content Words",
+    "text": "Directions: Choose the correct content word in the sentence. Write your answer in the answer sheet."
+  },
+  {
+    "t": "info",
+    "part": "I-A",
+    "title": "Noun",
+    "text": ""
+  },
+  {
+    "t": "q",
+    "n": 1,
+    "part": "I-A · Noun",
+    "q": "Which word is a noun in the sentence “She is a good writer”?",
+    "c": ["good", "is", "she", "writer"],
+    "a": 3
+  },
+  {
+    "t": "q",
+    "n": 2,
+    "part": "I-A · Noun",
+    "q": "Which of the following sentences uses the word “ring” as a noun?",
+    "c": [
+      "I will ring you when I get home.",
+      "Stacey receives a ring for her graduation.",
+      "He rings the bell to get his students’ attention.",
+      "The phone rings while my sister is at work."
+    ],
+    "a": 1
+  },
+  {
+    "t": "q",
+    "n": 3,
+    "part": "I-A · Noun",
+    "q": "Which sentence does not use the word “tip” as a noun?",
+    "c": [
+      "She will tip the wagon on its side.",
+      "My mother gives the waiter a tip.",
+      "Do not play with the tip of your ballpen.",
+      "The coach shares championship tips with the team."
+    ],
+    "a": 0
+  },
+  {
+    "t": "info",
+    "part": "I-B",
+    "title": "Verb",
+    "text": ""
+  },
+  {
+    "t": "q",
+    "n": 4,
+    "part": "I-B · Verb",
+    "q": "Which word in the sentence “I listen to audiobooks every day.” is a verb?",
+    "c": ["audio", "books", "I", "listen"],
+    "a": 3
+  },
+  {
+    "t": "q",
+    "n": 5,
+    "part": "I-B · Verb",
+    "q": "Which among the sentences has a verb in its simple past form?",
+    "c": [
+      "Andrea has eaten the dessert.",
+      "She pours herself a glass of juice.",
+      "Mark is assigned to wash the dishes.",
+      "They celebrated his birthday yesterday."
+    ],
+    "a": 3
+  },
+  {
+    "t": "q",
+    "n": 6,
+    "part": "I-B · Verb",
+    "q": "Which of the following sentences uses the word “train” as a verb?",
+    "c": [
+      "Lian travels by train.",
+      "I hope you don’t miss the train.",
+      "My sister takes the train to work.",
+      "John trains the writers for the contest."
+    ],
+    "a": 3
+  },
+  {
+    "t": "info",
+    "part": "I-C",
+    "title": "Adjective",
+    "text": ""
+  },
+  {
+    "t": "q",
+    "n": 7,
+    "part": "I-C · Adjective",
+    "q": "Which word in the sentence “She enjoys the lovely view of the city.” is an adjective?",
+    "c": ["enjoys", "lovely", "view", "city"],
+    "a": 1
+  },
+  {
+    "t": "q",
+    "n": 8,
+    "part": "I-C · Adjective",
+    "q": "Which sentence has an adjective?",
+    "c": [
+      "They eat a delicious meal.",
+      "She walks around the city.",
+      "I like to visit the museum.",
+      "We take pictures together."
+    ],
+    "a": 0
+  },
+  {
+    "t": "info",
+    "part": "Part II",
+    "title": "Synonym & Antonym",
+    "text": "Directions: Choose the best synonym or antonym based on the underlined word in the sentence."
+  },
+  {
+    "t": "q",
+    "n": 9,
+    "part": "II · Synonym",
+    "q": "Cheryl’s mother and father are having conversations again. The family's plan to move home is still <u>doubtful</u> due to the latest earthquakes. What is the synonym of doubtful?",
+    "c": ["unsure", "final", "unknown", "decided"],
+    "a": 0
+  },
+  {
+    "t": "q",
+    "n": 10,
+    "part": "II · Synonym",
+    "q": "Her sister feels some <u>discomfort</u> on her back. She tells the doctor about it. What is the synonym of discomfort?",
+    "c": ["calmness", "relief", "pain", "pleasure"],
+    "a": 2
+  },
+  {
+    "t": "q",
+    "n": 11,
+    "part": "II · Antonym",
+    "q": "Eric bought a new home appliance. He can't figure out how to operate it properly. It is <u>complicated</u>. What is the antonym of complicated?",
+    "c": ["simple", "confusing", "indirect", "distracted"],
+    "a": 0
+  },
+  {
+    "t": "info",
+    "part": "Part III",
+    "title": "Reading Comprehension",
+    "text": "A. Story Elements. Directions: Read the fables written by Aesop. Answer the questions that follow."
+  },
+  {
+    "t": "story",
+    "part": "III-A · Fable 1",
+    "title": "The Hunter and the Horseman",
+    "sub": "adapted from Aesop’s fable",
+    "text": "A man went out to hunt in the forest and succeeded in catching a hare, which he was carrying home with him. He met a man on horseback, who said to him, \"You have had some sport, I see, sir,\" and offered to buy it.\n\nThe hunter readily agreed, but the horseman had no sooner got the hare in his hands than he set spurs to his horse and went off at full gallop.\n\nThe hunter ran after him for some little distance, but it soon dawned upon him that he had been tricked. He gave up trying to overtake the Horseman, and, to save his face, called after him as loud as he could, \"All right, sir, all right, take your hare: it was meant all along as a present.\""
+  },
+  {
+    "t": "q",
+    "n": 12,
+    "part": "III-A · Fable 1",
+    "q": "Who offered to buy the hare?",
+    "c": ["the hunter", "the hunter’s friend", "the horseman", "horseman’s friend"],
+    "a": 2
+  },
+  {
+    "t": "q",
+    "n": 13,
+    "part": "III-A · Fable 1",
+    "q": "Where does the story happen?",
+    "c": ["beside the lake", "in a forest", "near the river", "within the city"],
+    "a": 1
+  },
+  {
+    "t": "q",
+    "n": 14,
+    "part": "III-A · Fable 1",
+    "q": "How will you describe the horseman?",
+    "c": [
+      "The horseman is a kind person.",
+      "The horseman is a dishonest person.",
+      "The horseman is a caring person.",
+      "The horseman is a considerate person."
+    ],
+    "a": 1
+  },
+  {
+    "t": "q",
+    "n": 15,
+    "part": "III-A · Fable 1",
+    "q": "Why do you think the horseman readily agreed to the hunter’s offer?",
+    "c": [
+      "The hunter begged the horseman.",
+      "The horseman has many horses already.",
+      "The horseman planned to trick the hunter.",
+      "The hunter doubled the price for the hare."
+    ],
+    "a": 2
+  },
+  {
+    "t": "story",
+    "part": "III-A · Fable 2",
+    "title": "The Bear and the Travellers",
+    "sub": "adapted from Aesop’s fable",
+    "text": "Two travellers were on the road together when a bear suddenly appeared on the scene. One made a run for a tree at the side of the road, climbed up into the branches, and hid there. The other was not so nimble as his companion, and as he could not escape, he threw himself on the ground and pretended to be dead. The bear came up and sniffed all round him, but he kept perfectly still and held his breath; for they say that a bear will not touch a dead body. The bear took him for a corpse, and went away. When the coast was clear, the traveller who climbed the tree came down and asked the other what it was the bear had whispered to him. The other replied, \"He told me never again to travel with a friend who deserts you at the first sign of danger.\""
+  },
+  {
+    "t": "q",
+    "n": 16,
+    "part": "III-A · Fable 2",
+    "q": "Who are the characters in the story?",
+    "c": [
+      "two travellers and a bear",
+      "two farmers and a bear",
+      "two hunters and a bear",
+      "two bears and a hunter"
+    ],
+    "a": 0
+  },
+  {
+    "t": "q",
+    "n": 17,
+    "part": "III-A · Fable 2",
+    "q": "What problem do the two travellers face in their journey?",
+    "c": [
+      "The two travellers are lost in the forest.",
+      "The two travellers argue with one another.",
+      "The two travellers do not have enough food supply.",
+      "The two travellers come across a bear on the road."
+    ],
+    "a": 3
+  },
+  {
+    "t": "q",
+    "n": 18,
+    "part": "III-A · Fable 2",
+    "q": "How does the problem get solved?",
+    "c": [
+      "The bear attacks the two travellers and runs after them.",
+      "One traveller escapes, while the other hides in the bushes.",
+      "Both travellers run as fast as they can away from the bear and swim across the river.",
+      "One traveller acts as if he is dead on the ground, while the other one climbs a tree."
+    ],
+    "a": 3
+  },
+  {
+    "t": "q",
+    "n": 19,
+    "part": "III-A · Fable 2",
+    "q": "How does the story begin?",
+    "c": [
+      "The two travellers are looking for food when the bear appears.",
+      "The two travellers are crossing the river when the bear appears.",
+      "The two travellers are walking together when the bear appears.",
+      "The two travellers are sleeping near the tree when the bear appears."
+    ],
+    "a": 2
+  },
+  {
+    "t": "q",
+    "n": 20,
+    "part": "III-A · Fable 2",
+    "q": "How does the story end?",
+    "c": [
+      "The bear catches the two travellers.",
+      "Both survive the encounter with the bear.",
+      "One traveller is missing, while the other one goes home.",
+      "One traveller survives, while the other one is eaten by the bear."
+    ],
+    "a": 1
+  },
+  {
+    "t": "title",
+    "title": "Assessment Complete!",
+    "sub": "Great job! Text Reference: gutenberg.org/files/11339"
+  }
+]

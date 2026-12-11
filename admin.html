@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARAL Reading Plus — Admin Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Nunito:wght@400;700;900&family=Lexend:wght@400;600;800&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#0074BD; --blue-d:#00548a; --ink:#16202b;
+  --g1:#dff3ff; --g2:#ffffff; --accent:#ffd23f;
+  --ok:#2fb344; --no:#e03131;
+  --fs-title:56px; --fs-sub:30px; --fs-q:38px; --fs-choice:30px; --fs-story:30px; --fs-ui:20px;
+  --font:'Poppins',system-ui,sans-serif;
+  --lh:1.45; --ls:0px; --pad:26px; --radius:18px; --depth:6px;
+  --align:justify; --zoom:1;
+}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  font-family:var(--font);color:var(--ink);background:linear-gradient(135deg,var(--g1),var(--g2))}
+button,input,select{font-family:inherit}
+.hidden{display:none!important}
+
+#stage{width:96%;height:94%;background:rgba(255,255,255,.96);border:4px solid var(--blue);
+  border-radius:24px;box-shadow:0 14px 0 rgba(0,84,138,.25),0 20px 40px rgba(0,116,189,.25);
+  display:flex;flex-direction:column;position:relative;overflow:hidden}
+
+#bar{min-height:64px;background:var(--blue);color:#fff;display:flex;align-items:center;gap:16px;
+  padding:0 22px;font-size:var(--fs-ui);font-weight:600;flex-wrap:wrap}
+#bar .grow{flex:1}
+.chip{background:rgba(255,255,255,.18);padding:6px 14px;border-radius:999px;font-size:calc(var(--fs-ui) - 2px)}
+#progress{height:8px;background:#cfe6f5}
+#progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+
+#content{flex:1;padding:var(--pad);overflow:auto;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:var(--align);line-height:var(--lh);letter-spacing:var(--ls)}
+#inner{width:100%;max-width:1500px;transform:scale(var(--zoom));transform-origin:center center}
+h1{font-size:var(--fs-title);color:var(--blue);text-align:center;margin:0 0 14px;line-height:1.15;font-weight:800}
+h2{font-size:calc(var(--fs-title) * .72);color:var(--blue);text-align:center;margin:0 0 18px;font-weight:700}
+.sub{font-size:var(--fs-sub);text-align:center;margin:0}
+.qtext{font-size:var(--fs-q);font-weight:700;margin-bottom:22px;text-align:left}
+.tag{display:inline-block;background:var(--accent);color:#4a3800;font-size:calc(var(--fs-ui) - 2px);
+  font-weight:700;padding:5px 14px;border-radius:999px;margin-bottom:14px}
+.story{font-size:var(--fs-story);background:#fff;border:3px dashed var(--blue);border-radius:var(--radius);
+  padding:var(--pad);text-align:justify;max-height:52vh;overflow:auto}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.choices.one{grid-template-columns:1fr}
+.choice{display:flex;gap:14px;align-items:flex-start;text-align:left;background:#fff;color:var(--ink);
+  border:3px solid var(--blue);border-radius:var(--radius);padding:18px 20px;font-size:var(--fs-choice);
+  cursor:pointer;box-shadow:0 var(--depth) 0 var(--blue-d);transition:transform .12s,background .15s}
+.choice:hover:not(:disabled){background:#eaf6ff;transform:translateY(-2px)}
+.choice:disabled{cursor:default}
+.choice .ltr{flex:0 0 auto;width:1.7em;height:1.7em;display:grid;place-items:center;background:var(--blue);
+  color:#fff;border-radius:10px;font-weight:800}
+.choice.correct{background:var(--ok);border-color:#1e7a30;color:#fff;box-shadow:0 var(--depth) 0 #1e7a30}
+.choice.correct .ltr{background:#1e7a30}
+.choice.wrong{background:var(--no);border-color:#a51111;color:#fff;box-shadow:0 var(--depth) 0 #a51111}
+.choice.wrong .ltr{background:#a51111}
+.choice.dim{opacity:.55}
+.note{font-size:var(--fs-sub);margin-top:18px;text-align:center;font-weight:600}
+
+#controls{min-height:86px;background:#eef4f8;display:flex;align-items:center;justify-content:center;
+  gap:12px;padding:10px 16px;flex-wrap:wrap;border-top:2px solid #d6e4ee}
+.btn{background:var(--blue);color:#fff;border:none;padding:14px 26px;font-size:var(--fs-ui);font-weight:700;
+  border-radius:14px;cursor:pointer;box-shadow:0 var(--depth) 0 var(--blue-d)}
+.btn:active{transform:translateY(var(--depth));box-shadow:none}
+.btn.ghost{background:#fff;color:var(--blue);border:3px solid var(--blue);box-shadow:0 var(--depth) 0 #bcd9ec}
+.btn.warn{background:var(--accent);color:#4a3800;box-shadow:0 var(--depth) 0 #c9a227}
+.btn.save{background:#2fb344;box-shadow:0 var(--depth) 0 #1e7a30}
+.btn:disabled{opacity:.45;cursor:default}
+
+#timer{position:absolute;top:78px;right:22px;z-index:20;background:#fff;border:3px solid var(--blue);
+  border-radius:16px;padding:8px 16px;font-size:calc(var(--fs-ui) + 14px);font-weight:800;color:var(--blue);
+  min-width:110px;text-align:center;box-shadow:0 4px 0 #bcd9ec}
+#timer.low{color:var(--no);border-color:var(--no);animation:pulse .6s infinite alternate}
+#timer.paused{opacity:.6;animation:none}
+@keyframes pulse{to{transform:scale(1.08)}}
+#ring{height:6px;background:#dbeafe;border-radius:99px;margin-top:6px;overflow:hidden}
+#ring i{display:block;height:100%;background:var(--blue);width:100%}
+
+#gear{position:absolute;top:78px;left:22px;z-index:30;width:56px;height:56px;border-radius:16px;
+  border:3px solid var(--blue);background:#fff;color:var(--blue);font-size:26px;cursor:pointer;
+  box-shadow:0 4px 0 #bcd9ec}
+
+#panel{position:absolute;inset:0;z-index:60;background:rgba(0,84,138,.55);backdrop-filter:blur(3px);
+  display:flex;justify-content:flex-end}
+#panel.bare{background:transparent;backdrop-filter:none;pointer-events:none}
+#panel.bare #sheet{pointer-events:auto}
+#sheet{width:min(560px,100%);height:100%;background:#fff;border-left:4px solid var(--blue);
+  display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+#sheet header{background:var(--blue);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px}
+#sheet header b{font-size:calc(var(--fs-ui) + 4px);flex:1}
+#sheet header button{background:rgba(255,255,255,.2);border:none;color:#fff;width:40px;height:40px;
+  border-radius:10px;font-size:20px;cursor:pointer}
+#sheetBody{flex:1;overflow:auto;padding:14px 18px 30px}
+fieldset{border:2px solid #dbe7f0;border-radius:14px;margin:0 0 14px;padding:10px 14px 14px}
+legend{font-weight:800;color:var(--blue);font-size:calc(var(--fs-ui) - 2px);padding:0 6px}
+.row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:calc(var(--fs-ui) - 3px)}
+.row label{flex:1;font-weight:600}
+.row output{min-width:64px;text-align:right;font-variant-numeric:tabular-nums;color:var(--blue);font-weight:700}
+.row input[type=range]{flex:1.4}
+.row select{padding:7px;border:2px solid #cfe0ec;border-radius:9px;font-size:calc(var(--fs-ui) - 3px)}
+.row input[type=color]{width:46px;height:34px;border:2px solid #cfe0ec;border-radius:8px;background:none;padding:2px}
+.sw{position:relative;width:56px;height:30px;flex:0 0 auto}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#c7d3dc;border-radius:99px;cursor:pointer;transition:.2s}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--blue)}
+.sw input:checked+span:before{transform:translateX(26px)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:9px;
+  padding:6px 12px;font-size:calc(var(--fs-ui) - 4px);font-weight:700;cursor:pointer}
+.seg button.on{background:var(--blue);color:#fff}
+.mini{font-size:calc(var(--fs-ui) - 5px);color:#5b6b7a;margin:4px 0 0}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:calc(var(--fs-ui) - 4px)}
+.keys kbd{background:#eef4f8;border:2px solid #cfe0ec;border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-weight:700}
+
+#start{position:absolute;inset:0;z-index:80;background:linear-gradient(150deg,#0074BD,#00a0e0 60%,#7fd4ff);
+  color:#fff;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:26px 20px}
+#start h1{color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.18);margin-bottom:6px}
+#start .sub{color:#eaf7ff;margin-bottom:18px}
+#setup{width:min(1100px,100%);background:#fff;color:var(--ink);border-radius:22px;padding:18px 22px;
+  box-shadow:0 10px 0 rgba(0,0,0,.15)}
+#setup .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 18px}
+#go{margin:20px 0 8px;font-size:calc(var(--fs-ui) + 16px);padding:18px 54px;border-radius:999px;background:#fff;
+  color:var(--blue);border:none;font-weight:800;cursor:pointer;box-shadow:0 8px 0 #b9d7ea}
+#go:active{transform:translateY(8px);box-shadow:none}
+#start .hint{font-size:calc(var(--fs-ui) - 3px);color:#eaf7ff}
+
+.review{width:100%;max-height:46vh;overflow:auto;border:2px solid #dbe7f0;border-radius:14px}
+.review div{display:flex;gap:12px;padding:10px 14px;font-size:calc(var(--fs-ui) - 2px);border-bottom:1px solid #eef4f8}
+.review div:last-child{border:none}
+.review b{flex:0 0 46px}
+.big{font-size:calc(var(--fs-title) * .9);color:var(--blue);font-weight:800;text-align:center}
+
+/* ---------- SCORE MANAGER ---------- */
+#smFab{position:absolute;left:18px;bottom:100px;z-index:70;background:#2fb344;color:#fff;border:none;
+  padding:14px 20px;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 6px 0 #1e7a30}
+#smPanel{position:absolute;inset:0;z-index:120;background:rgba(0,84,138,.6);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center}
+#smBox{width:min(1040px,96%);max-height:92%;background:#fff;border:4px solid var(--blue);border-radius:20px;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.3)}
+#smBox header{background:var(--blue);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px}
+#smBox header b{flex:1;font-size:20px}
+#smBox header button{background:rgba(255,255,255,.2);border:none;color:#fff;width:38px;height:38px;
+  border-radius:10px;font-size:18px;cursor:pointer}
+#smBody{flex:1;overflow:auto;padding:16px 20px;font-size:15px}
+#smTools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+#smTools input,#smTools select{padding:10px;border:2px solid #cfe0ec;border-radius:10px;font-size:15px}
+#smTools input{flex:1;min-width:200px}
+.smBtn{background:var(--blue);color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:700;
+  cursor:pointer;font-size:14px}
+.smBtn.red{background:var(--no)}
+.smBtn.green{background:var(--ok)}
+.smBtn.ghost{background:#fff;color:var(--blue);border:2px solid var(--blue);padding:6px 10px}
+table.sm{width:100%;border-collapse:collapse;font-size:14px}
+table.sm th,table.sm td{border:1px solid #dbe7f0;padding:8px 10px;text-align:left;vertical-align:top}
+table.sm th{background:#eef4f8;color:var(--blue);position:sticky;top:0;z-index:1}
+.cell{display:flex;align-items:center;gap:8px}
+.pill{font-weight:800;padding:3px 9px;border-radius:999px;font-size:13px;white-space:nowrap}
+.pill.lock{background:#e7f7ec;color:#1e7a30}
+.pill.open{background:#f1f4f7;color:#8a97a3}
+.smini{font-size:11px;color:#5b6b7a}
+#smGate{padding:40px 20px;text-align:center}
+#smGate input{padding:14px;border:3px solid var(--blue);border-radius:12px;font-size:18px;text-align:center;
+  width:min(300px,90%);margin-bottom:14px}
+#smErr{color:var(--no);font-weight:700;font-size:14px;margin-top:10px;display:none}
+@media(max-width:820px){.choices{grid-template-columns:1fr}#timer{top:auto;bottom:100px}}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="bar">
+    <span>ARAL Reading Plus · Admin</span>
+    <span class="chip" id="part">Settings Mode</span>
+    <span class="grow"></span>
+    <span class="chip" id="score">Score 0 / 0</span>
+    <span class="chip" id="counter">– / –</span>
+  </div>
+  <div id="progress"><i></i></div>
+
+  <button id="gear" title="Settings (O)" aria-label="Toggle settings">⚙</button>
+  <div id="timer" class="hidden"><span id="tnum">30</span><div id="ring"><i></i></div></div>
+
+  <div id="content"><div id="inner"></div></div>
+
+  <div id="controls">
+    <button class="btn ghost" id="bPrev" title="Previous (←)">◀ Previous</button>
+    <button class="btn warn" id="bPause" title="Pause / resume timer (P)">⏸ Pause</button>
+    <button class="btn ghost" id="bReveal" title="Show answer (R)">👁 Reveal</button>
+    <button class="btn ghost" id="bReset" title="Clear this answer (Backspace)">↺ Retry</button>
+    <button class="btn" id="bNext" title="Next (→ or S)">Next ▶</button>
+    <button class="btn ghost" id="bFull" title="Fullscreen (F)">⛶ Full</button>
+  </div>
+
+  <button id="smFab">🗂 Student Scores</button>
+
+  <div id="panel">
+    <div id="sheet">
+      <header><b>Control Deck</b>
+        <button id="pPin" title="Keep open while presenting">📌</button>
+        <button id="pClose" title="Close (Esc)">✕</button>
+      </header>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <div id="start">
+    <h1>ARAL Reading Plus</h1>
+    <p class="sub">Admin Configuration &amp; Preview</p>
+    <div id="setup"><div class="cols" id="setupCols"></div></div>
+    <button id="go">PREVIEW ASSESSMENT</button>
+    <p class="hint">Press <b>S</b> to preview · <b>O</b> for settings · 🗂 Student Scores to unlock or reset</p>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   1. PREVIEW DATA (embedded — works offline)
+   ============================================================ */
+const ALL_DATA = {
+  reading1: [
+    {t:'title',title:'ARAL READING 1',sub:'Key Stage 2 · Sessions 1–8'},
+    {t:'info',part:'Part I',title:'Content Words',text:'Directions: Choose the correct content word.'},
+    {t:'q',n:1,part:'I-A · Noun',q:'Which word is a noun in “She is a good writer”?',c:['good','is','she','writer'],a:3},
+    {t:'story',part:'Part II',title:'The Hunter and the Horseman',sub:'adapted from Aesop’s fable',
+     text:'A man went out to hunt in the forest and succeeded in catching a hare, which he was carrying home with him. He met a man on horseback, who said to him, "You have had some sport, I see, sir," and offered to buy it. The hunter readily agreed, but the horseman had no sooner got the hare in his hands than he set spurs to his horse and went off at full gallop. The hunter ran after him for some little distance, but it soon dawned upon him that he had been tricked. He gave up trying to overtake the Horseman, and, to save his face, called after him as loud as he could, "All right, sir, all right, take your hare: it was meant all along as a present."'},
+    {t:'q',n:2,part:'II · Comprehension',q:'Who offered to buy the hare?',c:['the hunter','the hunter’s friend','the horseman','horseman’s friend'],a:2},
+    {t:'title',title:'Preview Complete!',sub:'Admin preview — no student score recorded.'}
+  ],
+  reading2: [
+    {t:'title',title:'ARAL READING 2',sub:'Key Stage 2 · Sessions 9–16'},
+    {t:'info',part:'Part I',title:'Synonyms & Antonyms',text:'Directions: Choose the best synonym.'},
+    {t:'q',n:1,part:'I · Synonym',q:'The family’s plan to move home is still <u>doubtful</u>. What is the synonym of doubtful?',c:['unsure','final','unknown','decided'],a:0},
+    {t:'story',part:'Part II',title:'The Bear and the Travellers',sub:'adapted from Aesop’s fable',
+     text:'Two travellers were on the road together when a bear suddenly appeared on the scene. One made a run for a tree at the side of the road, climbed up into the branches, and hid there. The other was not so nimble as his companion, and as he could not escape, he threw himself on the ground and pretended to be dead. The bear came up and sniffed all round him, but he kept perfectly still and held his breath; for they say that a bear will not touch a dead body. The bear took him for a corpse, and went away. When the coast was clear, the traveller who climbed the tree came down and asked the other what it was the bear had whispered to him. The other replied, "He told me never again to travel with a friend who deserts you at the first sign of danger."'},
+    {t:'q',n:2,part:'II · Comprehension',q:'How does the problem get solved?',c:['The bear attacks the two travellers.','One traveller escapes, while the other hides.','Both travellers swim across the river.','One traveller acts dead, while the other climbs a tree.'],a:3},
+    {t:'title',title:'Preview Complete!',sub:'Admin preview — no student score recorded.'}
+  ],
+  math5a: [
+    {t:'title',title:'MATH 5A',sub:'Number Sense & Operations'},
+    {t:'info',part:'Part I',title:'Multiple Choice',text:'Directions: Choose the correct answer.'},
+    {t:'q',n:1,part:'I · Place Value',q:'What is the value of the digit 7 in 47,291?',c:['7','70','700','7,000'],a:3},
+    {t:'q',n:2,part:'I · Addition',q:'What is the sum of 1,250 and 3,450?',c:['4,600','4,700','4,800','5,700'],a:1},
+    {t:'title',title:'Preview Complete!',sub:'Admin preview — no student score recorded.'}
+  ],
+  math5b: [
+    {t:'title',title:'MATH 5B',sub:'Geometry & Measurement'},
+    {t:'info',part:'Part I',title:'Multiple Choice',text:'Directions: Choose the correct answer.'},
+    {t:'q',n:1,part:'I · Geometry',q:'How many sides does a hexagon have?',c:['5','6','7','8'],a:1},
+    {t:'q',n:2,part:'I · Measurement',q:'How many centimeters are in 1 meter?',c:['10 cm','50 cm','100 cm','1000 cm'],a:2},
+    {t:'title',title:'Preview Complete!',sub:'Admin preview — no student score recorded.'}
+  ]
+};
+
+const DEFAULTS = {
+  font:"'Poppins',system-ui,sans-serif", fsTitle:56, fsSub:30, fsQ:38, fsChoice:30, fsStory:30, fsUI:20,
+  lh:1.45, ls:0, align:'justify', boldQ:true, choiceCase:'none',
+  zoom:1, pad:26, radius:18, depth:6, layout:'two',
+  blue:'#0074BD', accent:'#ffd23f', g1:'#dff3ff', g2:'#ffffff', theme:'roblox',
+  timerOn:true, seconds:30, warnAt:5, autoStart:true, timeUpAction:'reveal', tickSound:true,
+  sound:true, volume:0.7, shuffleQ:false, shuffleDeck:false, autoNext:false, autoNextDelay:3,
+  showAnswer:true, dimOthers:true, allowRetry:true, scoreMode:true, transition:'fade', pinned:false
+};
+let S={...DEFAULTS};
+try{ const raw=localStorage.getItem('aral_deck_v2'); if(raw) S={...S,...JSON.parse(raw)}; }catch(e){}
+const save=()=>{ try{localStorage.setItem('aral_deck_v2',JSON.stringify(S));}catch(e){} };
+
+let DECK=ALL_DATA.reading1;
+let TOTAL_Q=DECK.filter(s=>s.t==='q').length;
+
+const THEMES={
+  roblox:{blue:'#0074BD',accent:'#ffd23f',g1:'#dff3ff',g2:'#ffffff'},
+  deped:{blue:'#0038A8',accent:'#CE1126',g1:'#e8eeff',g2:'#ffffff'},
+  mint:{blue:'#0f8a6a',accent:'#ffd23f',g1:'#e3fbf3',g2:'#ffffff'},
+  grape:{blue:'#6b3fa0',accent:'#ffb703',g1:'#f1e9ff',g2:'#ffffff'},
+  slate:{blue:'#2b3a4a',accent:'#4cc9f0',g1:'#e9eef3',g2:'#ffffff'},
+  sunset:{blue:'#d1495b',accent:'#ffb703',g1:'#ffeef0',g2:'#fffdf7'}
+};
+const FONTS=[
+  ["'Poppins',system-ui,sans-serif",'Poppins'],
+  ["'Nunito',system-ui,sans-serif",'Nunito'],
+  ["'Lexend',system-ui,sans-serif",'Lexend (reading-friendly)'],
+  ["'Fredoka',system-ui,sans-serif",'Fredoka (playful)'],
+  ["'Segoe UI',Tahoma,sans-serif",'Segoe UI'],
+  ["Verdana,Geneva,sans-serif",'Verdana'],
+  ["Georgia,'Times New Roman',serif",'Georgia'],
+  ["'Comic Sans MS',cursive",'Comic Sans'],
+  ["system-ui,sans-serif",'System default']
+];
+
+/* ============================================================
+   2. APPLY SETTINGS
+   ============================================================ */
+const root=document.documentElement, $=id=>document.getElementById(id);
+function shade(hex,amt){
+  const n=parseInt(hex.slice(1),16); let r=(n>>16)+amt,g=((n>>8)&255)+amt,b=(n&255)+amt;
+  const c=v=>Math.max(0,Math.min(255,v));
+  return '#'+((1<<24)+(c(r)<<16)+(c(g)<<8)+c(b)).toString(16).slice(1);
+}
+function apply(){
+  const st=root.style;
+  st.setProperty('--font',S.font);
+  st.setProperty('--fs-title',S.fsTitle+'px'); st.setProperty('--fs-sub',S.fsSub+'px');
+  st.setProperty('--fs-q',S.fsQ+'px'); st.setProperty('--fs-choice',S.fsChoice+'px');
+  st.setProperty('--fs-story',S.fsStory+'px'); st.setProperty('--fs-ui',S.fsUI+'px');
+  st.setProperty('--lh',S.lh); st.setProperty('--ls',S.ls+'px'); st.setProperty('--align',S.align);
+  st.setProperty('--zoom',S.zoom); st.setProperty('--pad',S.pad+'px');
+  st.setProperty('--radius',S.radius+'px'); st.setProperty('--depth',S.depth+'px');
+  st.setProperty('--blue',S.blue); st.setProperty('--blue-d',shade(S.blue,-40));
+  st.setProperty('--accent',S.accent); st.setProperty('--g1',S.g1); st.setProperty('--g2',S.g2);
+  document.querySelectorAll('.choice .txt').forEach(e=>e.style.textTransform=S.choiceCase);
+  document.querySelectorAll('.qtext').forEach(e=>e.style.fontWeight=S.boldQ?700:400);
+  const ch=document.querySelector('.choices'); if(ch) ch.classList.toggle('one',S.layout==='one');
+  $('bPause').classList.toggle('hidden',!S.timerOn);
+  $('bReveal').classList.toggle('hidden',!S.showAnswer);
+  $('bReset').classList.toggle('hidden',!S.allowRetry);
+  $('score').classList.toggle('hidden',!S.scoreMode);
+  save();
+}
+
+/* ============================================================
+   3. SOUND
+   ============================================================ */
+let AC=null;
+function tone(freq,dur,type='sine',delay=0){
+  if(!S.sound) return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;
+    o.type=type; o.frequency.value=freq; o.connect(g); g.connect(AC.destination);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(S.volume*.3,t+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const sfx={
+  click:()=>tone(520,.07,'square'),
+  correct:()=>{tone(660,.12,'triangle');tone(880,.16,'triangle',.1);tone(1180,.2,'triangle',.2);},
+  wrong:()=>{tone(220,.18,'sawtooth');tone(160,.24,'sawtooth',.12);},
+  tick:()=>tone(1000,.04,'square'),
+  up:()=>{tone(300,.3,'sawtooth');tone(200,.35,'sawtooth',.15);},
+  win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',i*.12))
+};
+
+/* ============================================================
+   4. CONTROL DECK UI
+   ============================================================ */
+function group(title,rows){return `<fieldset><legend>${title}</legend>${rows.join('')}</fieldset>`;}
+function slider(key,label,min,max,step,unit=''){
+  return `<div class="row"><label for="s_${key}">${label}</label>
+  <input type="range" id="s_${key}" data-k="${key}" min="${min}" max="${max}" step="${step}" value="${S[key]}">
+  <output id="o_${key}">${S[key]}${unit}</output></div>`;
+}
+function toggle(key,label){
+  return `<div class="row"><label>${label}</label>
+  <span class="sw"><input type="checkbox" data-k="${key}" ${S[key]?'checked':''}><span></span></span></div>`;
+}
+function picker(key,label,opts){
+  return `<div class="row"><label>${label}</label><select data-k="${key}">
+  ${opts.map(o=>`<option value="${o[0]}" ${String(S[key])===String(o[0])?'selected':''}>${o[1]}</option>`).join('')}
+  </select></div>`;
+}
+function color(key,label){
+  return `<div class="row"><label>${label}</label><input type="color" data-k="${key}" value="${S[key]}"></div>`;
+}
+function seg(key,label,opts){
+  return `<div class="row"><label>${label}</label><div class="seg" data-seg="${key}">
+  ${opts.map(o=>`<button data-v="${o[0]}" class="${S[key]===o[0]?'on':''}">${o[1]}</button>`).join('')}</div></div>`;
+}
+function deckHTML(){
+  return [
+   group('Typography',[
+     picker('font','Font family',FONTS),
+     slider('fsTitle','Slide title',28,96,2,'px'),
+     slider('fsSub','Subtitle / directions',18,56,1,'px'),
+     slider('fsQ','Question text',20,72,1,'px'),
+     slider('fsChoice','Answer choices',18,60,1,'px'),
+     slider('fsStory','Story / reading text',18,60,1,'px'),
+     slider('fsUI','Labels & buttons',14,34,1,'px'),
+     slider('lh','Line height',1,2.2,.05),
+     slider('ls','Letter spacing',-1,4,.5,'px'),
+     seg('align','Body alignment',[['left','Left'],['center','Center'],['justify','Justify']]),
+     seg('choiceCase','Choice letter case',[['none','As written'],['capitalize','Capitalize'],['uppercase','UPPER']]),
+     toggle('boldQ','Bold question text')
+   ]),
+   group('Timer',[
+     toggle('timerOn','Enable timer'),
+     slider('seconds','Seconds per question',5,180,5,'s'),
+     slider('warnAt','Warning threshold',3,15,1,'s'),
+     toggle('autoStart','Auto-start on each question'),
+     toggle('tickSound','Tick on final seconds'),
+     picker('timeUpAction','When time runs out',[['reveal','Reveal answer'],['lock','Lock choices'],['nothing','Do nothing']]),
+     `<p class="mini">Pause anytime with <b>P</b>. Students cannot retry; only admin can reset.</p>`
+   ]),
+   group('Zoom & Layout',[
+     slider('zoom','Zoom',.6,1.6,.05,'×'),
+     slider('pad','Inner spacing',8,60,2,'px'),
+     slider('radius','Corner rounding',0,34,2,'px'),
+     slider('depth','Block depth',0,12,1,'px'),
+     seg('layout','Choices layout',[['two','2 columns'],['one','1 column']]),
+     `<div class="row"><label>Quick zoom</label><div class="seg">
+       <button data-zoom="0.85">85%</button><button data-zoom="1">100%</button>
+       <button data-zoom="1.15">115%</button><button data-zoom="1.3">130%</button></div></div>`
+   ]),
+   group('Theme & Colors',[
+     picker('theme','Preset',[['roblox','Roblox Blue'],['deped','DepEd Blue & Red'],['mint','Education Green'],['grape','Creative Grape'],['slate','Clean Slate'],['sunset','Warm Sunset'],['custom','Custom']]),
+     color('blue','Primary color'), color('accent','Accent color'),
+     color('g1','Gradient start'), color('g2','Gradient end'),
+     `<p class="mini">Text stays dark on light panels for projector readability.</p>`
+   ]),
+   group('Assessment Flow',[
+     picker('previewModule','Preview assessment',[['reading1','ARAL Reading 1'],['reading2','ARAL Reading 2'],['math5a','Math 5A'],['math5b','Math 5B']]),
+     toggle('shuffleQ','Shuffle answer choices'),
+     toggle('shuffleDeck','Shuffle question order'),
+     toggle('showAnswer','Allow answer reveal (admin)'),
+     toggle('dimOthers','Dim other choices after answering'),
+     toggle('allowRetry','Allow retry (admin preview only)'),
+     toggle('scoreMode','Show score chip'),
+     toggle('autoNext','Auto-advance after answering'),
+     slider('autoNextDelay','Auto-advance delay',1,10,1,'s'),
+     picker('transition','Slide transition',[['fade','Fade'],['slide','Slide'],['none','None']])
+   ]),
+   group('Sound',[
+     toggle('sound','Sound effects'),
+     slider('volume','Volume',0,1,.05)
+   ]),
+   group('Student Records',[
+     `<div class="row"><label>Locks & scores</label><div class="seg">
+       <button data-act="scores">🗂 Open Score Manager</button></div></div>`,
+     `<p class="mini">Unlock a single assessment or reset a student. Password required.</p>`
+   ]),
+   group('Session & Deploy',[
+     `<div class="row"><label>Display</label><div class="seg">
+       <button data-act="full">Fullscreen</button><button data-act="restart">Restart preview</button></div></div>`,
+     `<div class="row"><label>Settings</label><div class="seg">
+       <button data-act="export">Copy JSON</button><button data-act="reset">Reset defaults</button></div></div>`,
+     `<div class="row"><label>Deploy</label><div class="seg">
+       <button class="btn save" style="width:100%;padding:10px" data-act="savehtml">💾 Save to HTML (Download)</button></div></div>`,
+     `<p class="mini" id="copyMsg">Settings save automatically in this browser.</p>`
+   ]),
+   group('Keyboard Shortcuts',[
+     `<div class="keys">
+      <kbd>S</kbd><span>Start / next slide</span>
+      <kbd>← →</kbd><span>Previous / next</span>
+      <kbd>1–4</kbd><span>Pick answer A–D</span>
+      <kbd>P</kbd><span>Pause / resume timer</span>
+      <kbd>T</kbd><span>Restart timer</span>
+      <kbd>R</kbd><span>Reveal answer</span>
+      <kbd>⌫</kbd><span>Retry question</span>
+      <kbd>A</kbd><span>Reshuffle choices</span>
+      <kbd>O</kbd><span>Show / hide deck</span>
+      <kbd>+ −</kbd><span>Zoom in / out</span>
+      <kbd>F</kbd><span>Fullscreen</span>
+      <kbd>Esc</kbd><span>Close panel</span></div>`
+   ])
+  ].join('');
+}
+
+function wireDeck(container){
+  container.querySelectorAll('[data-k]').forEach(el=>{
+    const k=el.dataset.k;
+    const ev=el.type==='checkbox'||el.tagName==='SELECT'?'change':'input';
+    el.addEventListener(ev,()=>{
+      let v=el.type==='checkbox'?el.checked:(el.type==='range'||el.type==='number'?parseFloat(el.value):el.value);
+      if(k==='previewModule'){ loadModule(v); syncDecks(); return; }
+      S[k]=v;
+      if(['blue','accent','g1','g2'].includes(k)) S.theme='custom';
+      if(k==='theme'&&THEMES[v]) Object.assign(S,THEMES[v]);
+      if(k==='volume') sfx.click();
+      apply(); syncDecks();
+      if(k==='layout'||k==='choiceCase'||k==='boldQ') render(true);
+      if(k==='seconds'&&running) startTimer(S.seconds);
+    });
+  });
+  container.querySelectorAll('[data-seg]').forEach(box=>{
+    box.addEventListener('click',e=>{
+      const b=e.target.closest('button[data-v]'); if(!b) return;
+      S[box.dataset.seg]=b.dataset.v; apply(); syncDecks(); render(true); sfx.click();
+    });
+  });
+  container.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{S.zoom=parseFloat(b.dataset.zoom);apply();syncDecks();sfx.click();});
+  container.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>action(b.dataset.act));
+}
+function syncDecks(){
+  [$('setupCols'),$('sheetBody')].forEach(c=>{
+    c.querySelectorAll('[data-k]').forEach(el=>{
+      const k=el.dataset.k;
+      if(k==='previewModule') return;
+      if(el.type==='checkbox') el.checked=!!S[k]; else el.value=S[k];
+    });
+    c.querySelectorAll('output[id^=o_]').forEach(o=>{
+      const k=o.id.slice(2);
+      const unit=k.startsWith('fs')?'px':(k==='zoom'?'×':(k==='seconds'?'s':(k==='ls'?'px':
+        (k==='pad'||k==='radius'||k==='depth'?'px':(k==='warnAt'||k==='autoNextDelay'?'s':'')))));
+      o.textContent=S[k]+unit;
+    });
+    c.querySelectorAll('[data-seg]').forEach(box=>box.querySelectorAll('button')
+      .forEach(b=>b.classList.toggle('on',S[box.dataset.seg]===b.dataset.v)));
+  });
+}
+function action(a){
+  if(a==='full') fullscreen();
+  if(a==='scores') openScores();
+  if(a==='restart'){ if(confirm('Restart the preview? Recorded preview answers will be cleared.')){answers={};order=buildOrder();idx=0;render();sfx.click();} }
+  if(a==='reset'){ if(confirm('Reset all settings to default?')){S={...DEFAULTS};apply();syncDecks();render(true);} }
+  if(a==='export'){
+    const txt=JSON.stringify(S,null,2);
+    navigator.clipboard?.writeText(txt)
+      .then(()=>document.querySelectorAll('#copyMsg').forEach(m=>m.textContent='Settings JSON copied to clipboard.'))
+      .catch(()=>prompt('Copy your settings:',txt));
+  }
+  if(a==='savehtml') saveToHTML();
+}
+function fullscreen(){
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
+  else document.exitFullscreen?.();
+}
+
+/* ---------- SAVE SETTINGS INTO index.html ---------- */
+async function saveToHTML(){
+  try{
+    const res=await fetch('index.html');
+    if(!res.ok) throw new Error('index.html not reachable');
+    const html=await res.text();
+    const block='const FALLBACK_SETTINGS = '+JSON.stringify(S,null,2)+';';
+    const re=/const FALLBACK_SETTINGS\s*=\s*\{[\s\S]*?\};/;
+    if(!re.test(html)) throw new Error('FALLBACK_SETTINGS block not found in index.html');
+    const out=html.replace(re,block);
+    const blob=new Blob([out],{type:'text/html'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='index.html';
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+    alert('✅ index.html downloaded with your settings baked in.\n\nUpload it to your GitHub/site folder to update the student view.');
+  }catch(err){
+    const txt='const FALLBACK_SETTINGS = '+JSON.stringify(S,null,2)+';';
+    prompt('Could not read index.html ('+err.message+').\n\nReplace the FALLBACK_SETTINGS block in index.html with this:',txt);
+  }
+}
+
+/* ============================================================
+   5. PREVIEW ENGINE
+   ============================================================ */
+let idx=0, order=[], answers={}, view=[], started=false;
+let running=false, paused=false, left=0, tick=null, advance=null;
+let previewModule='reading1';
+
+function loadModule(id){
+  previewModule=id;
+  DECK=ALL_DATA[id]||ALL_DATA.reading1;
+  TOTAL_Q=DECK.filter(s=>s.t==='q').length;
+  answers={}; view=[]; idx=0; order=buildOrder();
+  if(started) render(); else { $('score').textContent=`Score 0 / ${TOTAL_Q}`; }
+}
+function buildOrder(){
+  const qs=DECK.map((s,i)=>i).filter(i=>DECK[i].t==='q');
+  if(S.shuffleDeck) for(let i=qs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[qs[i],qs[j]]=[qs[j],qs[i]];}
+  const seq=[]; let pool=[...qs];
+  DECK.forEach((s,i)=>{
+    if(s.t==='q'){ const sect=s.part.split('·')[0].trim();
+      const pick=pool.findIndex(p=>DECK[p].part.split('·')[0].trim()===sect);
+      seq.push(pick>=0?pool.splice(pick,1)[0]:pool.shift());
+    } else seq.push(i);
+  });
+  return seq;
+}
+function makeView(slide){
+  const items=slide.c.map((text,i)=>({text,correct:i===slide.a}));
+  if(S.shuffleQ) for(let i=items.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[items[i],items[j]]=[items[j],items[i]];}
+  return items;
+}
+function anim(el){
+  if(S.transition==='none') return;
+  const kf=S.transition==='slide'
+    ?[{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}]
+    :[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}];
+  el.animate(kf,{duration:280,easing:'ease-out'});
+}
+function render(keepView){
+  clearInterval(tick); clearTimeout(advance); running=false; paused=false;
+  const slide=DECK[order[idx]];
+  $('counter').textContent=`${idx+1} / ${order.length}`;
+  $('part').textContent=slide.part||'Admin preview';
+  $('progress').firstElementChild.style.width=((idx+1)/order.length*100)+'%';
+  const done=Object.values(answers).filter(a=>a.correct).length;
+  $('score').textContent=`Score ${done} / ${TOTAL_Q}`;
+  $('bPrev').disabled=idx===0; $('bNext').disabled=idx===order.length-1;
+  const inner=$('inner'); inner.innerHTML='';
+  hideTimer();
+
+  if(slide.t==='title'){
+    inner.innerHTML=`<h1>${slide.title}</h1><p class="sub">${slide.sub}</p>`;
+    if(idx===order.length-1&&S.scoreMode) inner.innerHTML+=resultsHTML();
+    if(idx===order.length-1) sfx.win();
+  }
+  else if(slide.t==='info'){
+    inner.innerHTML=`<span class="tag">${slide.part}</span><h2>${slide.title}</h2><p class="sub" style="text-align:justify">${slide.text}</p>`;
+  }
+  else if(slide.t==='story'){
+    inner.innerHTML=`<span class="tag">${slide.part}</span><h2>${slide.title}</h2>
+      <p class="sub" style="margin-bottom:14px">${slide.sub}</p><div class="story">${slide.text}</div>`;
+  }
+  else if(slide.t==='q'){
+    if(!keepView||!view.length) view=makeView(slide);
+    const letters=['A','B','C','D','E'];
+    inner.innerHTML=`<span class="tag">${slide.part} · Item ${slide.n}</span>
+      <div class="qtext">${slide.n}. ${slide.q}</div>
+      <div class="choices ${S.layout==='one'?'one':''}">${
+        view.map((v,i)=>`<button class="choice" data-i="${i}"><span class="ltr">${letters[i]}</span><span class="txt">${v.text}</span></button>`).join('')
+      }</div><div class="note" id="note"></div>`;
+    inner.querySelectorAll('.qtext').forEach(e=>e.style.fontWeight=S.boldQ?700:400);
+    inner.querySelectorAll('.txt').forEach(e=>e.style.textTransform=S.choiceCase);
+    inner.querySelectorAll('.choice').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+    const prev=answers[slide.n];
+    if(prev) paint(prev.pick);
+    else if(S.timerOn&&S.autoStart) startTimer(S.seconds);
+    else if(S.timerOn){ showTimer(S.seconds); $('note').textContent='Press T to start the timer.'; }
+  }
+  anim(inner); apply();
+}
+function resultsHTML(){
+  const rows=DECK.filter(s=>s.t==='q').map(s=>{
+    const a=answers[s.n];
+    const mark=!a?'—':(a.correct?'✔':'✘');
+    const col=!a?'#8a97a3':(a.correct?'var(--ok)':'var(--no)');
+    return `<div><b style="color:${col}">${mark} ${s.n}</b><span>${s.q.replace(/<[^>]+>/g,'').slice(0,90)}${s.q.length>90?'…':''}</span></div>`;
+  }).join('');
+  const got=Object.values(answers).filter(a=>a.correct).length;
+  const pct=TOTAL_Q?Math.round(got/TOTAL_Q*100):0;
+  return `<p class="big" style="margin:18px 0 6px">${got} / ${TOTAL_Q} · ${pct}%</p><div class="review">${rows}</div>`;
+}
+function answer(i){
+  const slide=DECK[order[idx]]; if(slide.t!=='q') return;
+  if(answers[slide.n]&&!S.allowRetry) return;
+  stopTimer();
+  const correct=view[i].correct;
+  answers[slide.n]={pick:i,correct};
+  paint(i);
+  correct?sfx.correct():sfx.wrong();
+  const done=Object.values(answers).filter(a=>a.correct).length;
+  $('score').textContent=`Score ${done} / ${TOTAL_Q}`;
+  if(S.autoNext) advance=setTimeout(next,S.autoNextDelay*1000);
+}
+function paint(pick){
+  const btns=[...document.querySelectorAll('.choice')];
+  btns.forEach((b,i)=>{
+    b.disabled=true; b.classList.remove('correct','wrong','dim');
+    if(view[i].correct) b.classList.add('correct');
+    else if(i===pick) b.classList.add('wrong');
+    else if(S.dimOthers) b.classList.add('dim');
+  });
+  const note=$('note'); if(!note) return;
+  const ok=view[pick].correct;
+  note.style.color=ok?'var(--ok)':'var(--no)';
+  note.textContent=ok?'Correct!':`Not quite. The answer is ${['A','B','C','D','E'][view.findIndex(v=>v.correct)]}.`;
+}
+function reveal(){
+  const slide=DECK[order[idx]]; if(slide.t!=='q'||!S.showAnswer) return;
+  stopTimer();
+  document.querySelectorAll('.choice').forEach((b,i)=>{
+    b.disabled=true;
+    b.classList.toggle('correct',view[i].correct);
+    b.classList.toggle('dim',!view[i].correct&&S.dimOthers);
+  });
+  const ci=view.findIndex(v=>v.correct);
+  const note=$('note'); note.style.color='var(--blue)';
+  note.textContent=`Answer: ${['A','B','C','D','E'][ci]} · ${view[ci].text}`;
+  sfx.click();
+}
+function retry(){
+  const slide=DECK[order[idx]]; if(slide.t!=='q'||!S.allowRetry) return;
+  delete answers[slide.n]; render(true); sfx.click();
+}
+function reshuffle(){
+  const slide=DECK[order[idx]]; if(slide.t!=='q') return;
+  delete answers[slide.n]; view=makeView(slide); render(true); sfx.click();
+}
+
+function showTimer(sec){ $('timer').classList.remove('hidden','low','paused'); $('tnum').textContent=sec; $('ring').firstElementChild.style.width='100%'; }
+function hideTimer(){ $('timer').classList.add('hidden'); }
+function startTimer(sec){
+  clearInterval(tick); left=sec; running=true; paused=false; showTimer(sec);
+  $('bPause').textContent='⏸ Pause';
+  tick=setInterval(()=>{
+    if(paused) return;
+    left--; $('tnum').textContent=left;
+    $('ring').firstElementChild.style.width=(left/S.seconds*100)+'%';
+    $('timer').classList.toggle('low',left<=S.warnAt);
+    if(left<=S.warnAt&&left>0&&S.tickSound) sfx.tick();
+    if(left<=0){ stopTimer(); $('tnum').textContent='0'; sfx.up(); timeUp(); }
+  },1000);
+}
+function stopTimer(){ clearInterval(tick); running=false; paused=false; $('bPause').textContent='⏸ Pause'; $('timer').classList.remove('paused'); }
+function pauseTimer(){
+  if(!S.timerOn) return;
+  if(!running){ startTimer(S.seconds); return; }
+  paused=!paused;
+  $('timer').classList.toggle('paused',paused);
+  $('bPause').textContent=paused?'▶ Resume':'⏸ Pause';
+  sfx.click();
+}
+function timeUp(){
+  const slide=DECK[order[idx]]; if(slide.t!=='q') return;
+  if(S.timeUpAction==='reveal') reveal();
+  else if(S.timeUpAction==='lock'){ document.querySelectorAll('.choice').forEach(b=>b.disabled=true); $('note').textContent='Time is up.'; }
+  else $('note').textContent='Time is up.';
+}
+function next(){ if(idx<order.length-1){idx++;view=[];render();sfx.click();} }
+function prev(){ if(idx>0){idx--;view=[];render();sfx.click();} }
+
+function openPanel(){ $('panel').classList.remove('hidden'); $('panel').classList.toggle('bare',started); syncDecks(); }
+function closePanel(){ $('panel').classList.add('hidden'); }
+function togglePanel(){ $('panel').classList.contains('hidden')?openPanel():closePanel(); }
+function startShow(){
+  started=true; order=buildOrder(); idx=0; answers={}; view=[];
+  $('start').classList.add('hidden');
+  if(!S.pinned) closePanel();
+  render(); sfx.click();
+}
+
+/* ============================================================
+   6. SCORE MANAGER — unlock / reset (password SirMikel)
+   ============================================================ */
+const ADMIN_PASS='SirMikel';
+const MODS=[['reading1','ARAL READING 1'],['reading2','ARAL READING 2'],
+            ['math5a','MATH 5A'],['math5b','MATH 5B']];
+const D=n=>JSON.parse(localStorage.getItem(`aral_completed_${n}`)||'{}');
+const R=n=>JSON.parse(localStorage.getItem(`aral_scores_${n}`)||'{}');
+const allStudents=()=>Object.keys(localStorage)
+  .filter(k=>k.startsWith('aral_completed_')||k.startsWith('aral_scores_'))
+  .map(k=>k.replace(/^aral_(completed|scores)_/,''))
+  .filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a.localeCompare(b));
+
+let smPanel=null, smUnlocked=false;
+
+function openScores(){
+  if(smPanel){ smPanel.remove(); smPanel=null; return; }
+  smPanel=document.createElement('div'); smPanel.id='smPanel';
+  smPanel.innerHTML=`<div id="smBox">
+    <header><b>Student Scores · Lock Manager</b><button id="smX" title="Close">✕</button></header>
+    <div id="smBody"></div></div>`;
+  $('stage').appendChild(smPanel);
+  smPanel.querySelector('#smX').onclick=closeScores;
+  smPanel.onclick=e=>{ if(e.target===smPanel) closeScores(); };
+  smUnlocked?renderScores():renderGate();
+}
+function closeScores(){ if(smPanel){ smPanel.remove(); smPanel=null; } }
+
+function renderGate(){
+  smPanel.querySelector('#smBody').innerHTML=`<div id="smGate">
+    <h2 style="color:var(--blue);margin:0 0 8px">🔐 Teacher verification</h2>
+    <p style="color:#5b6b7a;margin:0 0 20px">Enter the admin password to unlock or reset student scores.</p>
+    <input type="password" id="smPass" placeholder="Password"><br>
+    <button class="smBtn green" id="smGo">Unlock manager</button>
+    <div id="smErr">Incorrect password.</div></div>`;
+  const inp=smPanel.querySelector('#smPass');
+  const go=()=>{
+    if(inp.value===ADMIN_PASS){ smUnlocked=true; renderScores(); }
+    else{ smPanel.querySelector('#smErr').style.display='block'; inp.value=''; inp.focus(); }
+  };
+  smPanel.querySelector('#smGo').onclick=go;
+  inp.onkeydown=e=>{ if(e.key==='Enter') go(); };
+  setTimeout(()=>inp.focus(),50);
+}
+
+function renderScores(){
+  const names=allStudents();
+  const secs=[...new Set(names.map(n=>Object.values(R(n))[0]?.section).filter(Boolean))].sort();
+  const rows=names.map(n=>{
+    const d=D(n), r=R(n);
+    const sec=Object.values(r)[0]?.section||'—';
+    const cells=MODS.map(([id,label])=>{
+      const rec=r[id];
+      if(d[id]) return `<td><div class="cell">
+          <span class="pill lock">🔒 ${rec?rec.score+'/'+rec.total:'done'}</span>
+          <button class="smBtn ghost" data-unlock="${encodeURIComponent(n)}" data-m="${id}" title="Allow retake">↺</button>
+        </div>${rec?`<div class="smini">${new Date(rec.date).toLocaleString()}</div>`:''}</td>`;
+      return `<td><span class="pill open">— open</span></td>`;
+    }).join('');
+    return `<tr data-sec="${sec}" data-name="${n.toLowerCase()}">
+      <td><b>${n}</b><div class="smini">${sec}</div></td>${cells}
+      <td><button class="smBtn red" data-reset="${encodeURIComponent(n)}">Reset all</button></td></tr>`;
+  }).join('');
+
+  smPanel.querySelector('#smBody').innerHTML=`
+    <div id="smTools">
+      <input id="smSearch" placeholder="🔍 Search student name…">
+      <select id="smSec"><option value="">All sections</option>${secs.map(s=>`<option>${s}</option>`).join('')}</select>
+      <button class="smBtn green" id="smCsv">⬇ Export CSV</button>
+      <button class="smBtn red" id="smAll">⚠ Reset ALL students</button>
+    </div>
+    ${names.length?`<table class="sm"><thead><tr><th>Student</th>
+      ${MODS.map(m=>`<th>${m[1]}</th>`).join('')}<th>Action</th></tr></thead>
+      <tbody id="smRows">${rows}</tbody></table>`
+      :`<p style="color:#5b6b7a">No recorded scores yet on this device.</p>`}
+    <p class="smini" style="margin-top:12px">↺ unlocks one assessment for that student and clears its recorded score.
+    Records live in this browser only, per device.</p>`;
+
+  const body=smPanel.querySelector('#smBody');
+  body.querySelectorAll('[data-unlock]').forEach(b=>b.onclick=()=>{
+    const n=decodeURIComponent(b.dataset.unlock), m=b.dataset.m;
+    const label=MODS.find(x=>x[0]===m)[1];
+    if(!confirm(`Unlock ${label} for ${n}?\nTheir recorded score for this assessment will be cleared.`)) return;
+    const d=D(n); delete d[m]; localStorage.setItem(`aral_completed_${n}`,JSON.stringify(d));
+    const r=R(n); delete r[m]; localStorage.setItem(`aral_scores_${n}`,JSON.stringify(r));
+    renderScores();
+  });
+  body.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{
+    const n=decodeURIComponent(b.dataset.reset);
+    if(!confirm(`Reset ALL assessments for ${n}? This cannot be undone.`)) return;
+    localStorage.removeItem(`aral_completed_${n}`);
+    localStorage.removeItem(`aral_scores_${n}`);
+    renderScores();
+  });
+  body.querySelector('#smAll').onclick=()=>{
+    if(prompt('Type RESET to clear every student record on this device:')!=='RESET') return;
+    allStudents().forEach(n=>{
+      localStorage.removeItem(`aral_completed_${n}`);
+      localStorage.removeItem(`aral_scores_${n}`);
+    });
+    renderScores();
+  };
+  body.querySelector('#smCsv').onclick=exportCSV;
+  const filter=()=>{
+    const q=body.querySelector('#smSearch').value.toLowerCase();
+    const s=body.querySelector('#smSec').value;
+    body.querySelectorAll('#smRows tr').forEach(tr=>{
+      tr.style.display=(tr.dataset.name.includes(q)&&(!s||tr.dataset.sec===s))?'':'none';
+    });
+  };
+  body.querySelector('#smSearch').oninput=filter;
+  body.querySelector('#smSec').onchange=filter;
+}
+
+function exportCSV(){
+  const lines=[['Section','Student','Assessment','Score','Total','Percent','Date'].join(',')];
+  allStudents().forEach(n=>{
+    const r=R(n);
+    MODS.forEach(([id,label])=>{
+      const x=r[id]; if(!x) return;
+      lines.push([x.section||'',n,label,x.score,x.total,
+        x.total?Math.round(x.score/x.total*100):0,new Date(x.date).toLocaleString()]
+        .map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+    });
+  });
+  const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='ARAL_scores.csv';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+}
+
+/* ============================================================
+   7. BOOT
+   ============================================================ */
+$('setupCols').innerHTML=deckHTML();
+$('sheetBody').innerHTML=deckHTML();
+wireDeck($('setupCols')); wireDeck($('sheetBody'));
+loadModule('reading1');
+apply(); syncDecks(); render();
+
+$('go').onclick=startShow;
+$('gear').onclick=togglePanel;
+$('pClose').onclick=closePanel;
+$('smFab').onclick=openScores;
+$('pPin').onclick=()=>{S.pinned=!S.pinned;save();$('pPin').style.background=S.pinned?'rgba(255,255,255,.55)':'rgba(255,255,255,.2)';};
+$('panel').onclick=e=>{ if(e.target.id==='panel'&&!S.pinned) closePanel(); };
+$('bNext').onclick=next; $('bPrev').onclick=prev;
+$('bPause').onclick=pauseTimer; $('bReveal').onclick=reveal;
+$('bReset').onclick=retry; $('bFull').onclick=fullscreen;
+
+document.addEventListener('keydown',e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const k=e.key.toLowerCase();
+  if(k==='escape'){ closeScores(); closePanel(); return; }
+  if(smPanel) return;                        // manager open: ignore presentation keys
+  if(!started){ if(k==='s'||k==='enter'){e.preventDefault();startShow();} return; }
+  if(k==='arrowright'||k==='s'){e.preventDefault();next();}
+  else if(k==='arrowleft') prev();
+  else if(k==='p') pauseTimer();
+  else if(k==='t'){ const s=DECK[order[idx]]; if(s.t==='q'&&S.timerOn) startTimer(S.seconds); }
+  else if(k==='r') reveal();
+  else if(k==='backspace'){e.preventDefault();retry();}
+  else if(k==='a') reshuffle();
+  else if(k==='o') togglePanel();
+  else if(k==='f') fullscreen();
+  else if(k==='+'||k==='='){S.zoom=Math.min(1.6,+(S.zoom+.05).toFixed(2));apply();syncDecks();}
+  else if(k==='-'){S.zoom=Math.max(.6,+(S.zoom-.05).toFixed(2));apply();syncDecks();}
+  else if('1234'.includes(k)){ const b=document.querySelector(`.choice[data-i="${+k-1}"]`); if(b&&!b.disabled) b.click(); }
+});
+</script>
+</body>
+</html>

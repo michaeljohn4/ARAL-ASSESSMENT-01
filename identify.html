@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who Are You? — ARAL Reading Plus</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  font-family:'Poppins',system-ui,sans-serif;color:#16202b;background:linear-gradient(135deg,#dff3ff,#fff)}
+#card{width:min(600px,94%);max-height:94vh;overflow:auto;background:#fff;border:4px solid #0074BD;
+  border-radius:24px;box-shadow:0 14px 0 rgba(0,84,138,.25),0 20px 40px rgba(0,116,189,.25);
+  padding:32px 30px;text-align:center}
+h1{color:#0074BD;font-size:42px;margin:0 0 6px;font-weight:800;line-height:1.1}
+p.sub{color:#5b6b7a;margin:0 0 24px;font-size:17px}
+label{display:block;text-align:left;font-weight:700;color:#0074BD;margin:14px 0 6px;font-size:16px}
+select,input[type=text]{width:100%;padding:14px;border:3px solid #0074BD;border-radius:12px;font-size:17px;
+  font-family:inherit;font-weight:600;color:#16202b;background:#fff}
+select:disabled{opacity:.5;background:#eef4f8}
+.count{font-size:13px;color:#5b6b7a;text-align:left;margin-top:6px}
+#go{margin-top:24px;width:100%;background:#0074BD;color:#fff;border:none;padding:18px;border-radius:14px;
+  font-size:20px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 6px 0 #00548a}
+#go:active:not(:disabled){transform:translateY(6px);box-shadow:none}
+#go:disabled{opacity:.45;cursor:default}
+.back{display:inline-block;margin-top:16px;color:#0074BD;font-size:13px;font-weight:600;text-decoration:none;opacity:.7}
+.back:hover{opacity:1;text-decoration:underline}
+#status{margin-top:18px;background:#eef4f8;border:2px solid #dbe7f0;border-radius:14px;padding:12px 14px;
+  text-align:left;font-size:14px;display:none}
+#status b{color:#0074BD}
+.tagline{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.tag.lock{background:#e7f7ec;color:#1e7a30}
+.tag.open{background:#fff;color:#5b6b7a;border:1px solid #cfe0ec}
+</style>
+</head>
+<body>
+
+<div id="card">
+  <h1>Who are you?</h1>
+  <p class="sub">Select your section, then your name.</p>
+
+  <label for="sectionSelect">1 · Section</label>
+  <select id="sectionSelect"></select>
+
+  <label for="studentName">2 · Your name</label>
+  <select id="studentName" disabled><option value="">Select section first…</option></select>
+  <div class="count" id="count"></div>
+
+  <div id="status"></div>
+
+  <button id="go" disabled>CONTINUE TO ASSESSMENTS ▶</button>
+  <br><a class="back" href="landing.html">← Back to portal</a>
+</div>
+
+<script>
+/* ============================================================
+   STUDENT ROSTER — embedded so it loads offline and online.
+   Edit names here. Format: Last Name, First Name M.I.
+   ============================================================ */
+const STUDENT_DATA = {
+"GRADE 5 RESPONSIBLE": [
+"ANI, MARK ANGELO C.","APURO, JHON CARLO REPAJA","ASTROLOGO, PRINCE JOHANN",
+"BOLAÑOS, REYNOLD, CORTAS","BULAWAN, ARWIN, ARGENTE","CAPINA, REYMARK",
+"CAPONPON, JOAQUIN, SANTOS","DOTE, ACE AKIEL, PEÑALOZA","DUDAS, JHIANE RHEN, PAHILAN",
+"ESGUERRA, KYLE REESE, AREVALO","GLORIA, JAY, GRUZ","GONZALES, ESRAEL, LA RAQUEL",
+"MACATANGAY, JOHHANN BORRES","MADERAZO, DEM PAULO, LANDICHO","MAGSISI, JOHHAN, BALBUENA",
+"MANALO, RHUI ETHAN, LINATO","MAYO, LANCE, DE CHAVEZ","POLINTANG, ALFRED",
+"SEVILLA, XANDER, PERILLA","UBALUBAO, NASH, PABLEO","AGUILAR, JIHOO CHARLES P.",
+"AALA, ASHLEY JANE, DUDAS","AGUILAR, JESSA MAE, SAQUITA","BAES, SHAKIRA NAYOEMI",
+"BAGUIO, SOFIA MAVY, YAPE","BALDEO, ZAHKIA MARGARET","BALOTCOPO, ANDRIA, RIAS",
+"BARCELONA, KAYZIE ANN, MEDRANO","BELELA, CHARLYN CHAZIE, SALAZAR","BLANCO, MAXINE, LANDICHO",
+"CONTRERAS, ZIAH, HERRERA","DE LUNA, LAIZA, ABABA","DE SILVA, SHEENA, LATAGAN",
+"ENRICO, CRISTINE JOY, VERORA","ITE, ZOE AINSLEY, REMAN","MAGNAYE, JANNA MARIE, MOREÑO",
+"MANIEBO, ALTHEA TERRICE, V.","MARCIAL, MARY JOY, ALDAY","PASUMBAL, ASHLEY, GENEROSO",
+"SILVA, ASHLYN GIA R.","VARGAS, SABINA GLAIZA H."
+],
+"GRADE 5 RESILIENT": [
+"BALBALOSA, NAITHAN","CALAGOYO, ANGELO, HEPANA","CATIPON, SKY LAURENZ",
+"CUETO, MARK ANDREI, AREVALO","DAÑEZ, MARLON, CONTRERAS","DUARTE, ZYRUS, SALOSA",
+"FLORES, MARION","GONZALES, ANGELO, HERNANDEZ","IBAÑEZ, LIAM NICOLAS, V.",
+"IGNACIO, JUSTIN, BAYLON","LOTERTE, ARJAY, CORTAS","MAIWAT, JHON MICHAEL, DAYAG",
+"MANALO, KEN ZOEH, DE TORRES","MORALEDA, MATTHEW, CABADO","PEÑARUBIA, MARK ANDREI, R.",
+"PLAZUELO, MIGUEL, ARAGON","PUNZALAN, GERARDO, JR B.","ROMULO, MIGUEL LITO, DE GUIA",
+"ROXAS, RAFAEL, JANDA","TRANGIA, ERIC, LALUSIN","VILLAREAL, KHEN AERON, VALLE",
+"ACEBUCHE, JULLIAN, RENTORIA","AGUILAR, GIELYN JOY, EBUENGA","AMARILLO, JESSICA, FALLARIA",
+"BRIONES, ANGELICA AIRA, L.","CARANDANG, SAMANTHA, A.","CONTRERAS, ZOPIAH, HERRERA",
+"DE ALDAY, TRICIA MAE, FLORENDO","ENCELA, JANELLA, GERON","ESPENIDA, GERALDINE, BERDA",
+"FRAGA, PRINCESS IYA, DINO","LANDICHO, JANELLA, UNTAYAO","LANDICHO, KLEA, SAYAT",
+"MARANAN, SOFIA, CATIPON","MELANIO, SHINE SHIANE","QUINTO, CRISSALYN ANGEL, V.",
+"RECIMO, FRANCHESCA NICOLE, B.","ROMULO, AIREEN MHAINE, PENDEL","SUNGA, JONALYN, LAYLO",
+"TRIVIÑO, VINOSH, DOTE","VILLOCILIO, CHRISTINE"
+],
+"GRADE 5 RELIABLE": [
+"ALMARIO, KIER A.","AMPARO, KURT XIAN, ARANDIA","ANI, MARK ANTHONY S.",
+"BERMUDEZ, ACE JACK, IDAYA","BOBIS, MICHAEL JHON, CESAR","CORATCHIA, CARLO, MORENO",
+"CRUJEDO, GEIGN ARJHAY","ESGUERRA, ANGELO, CAÑUBAS","FLORES, PHIL JAMES, SAPIGAO",
+"HERNANDEZ, MARK DAVE, SY","LANDICHO, YBARO, MARTINEZ","LONTOC, JOHN PAUL, MAGTIBAY",
+"MAALA, PRINCE NIEL, SALOSA","MEDRANO, KIEL ALDRIN","MOREÑO, FRANCIS KHIAN",
+"RAMOS, JHON MICHAEL, UMALI","RENTORIA, NATHANIEL, OJALES","RIVERA, MARC YAHWEEN, BEJO",
+"SADSAD, NATHANIEL, CASTRO","TAN, JOHN KAYDEN, SULIGAN","TAYORANG, CHRIS JOMIR J.",
+"ABELILLA, ALTHEA LOUISE SALLOT","ALBOS, TREXIE JOY, SANTIAGO","AMPARO, AKHIRA, SACDALAN",
+"BICO, KEISHA MIKHAELA, ARBISO","CAMU, CHLOE JANE, CELESTINO","CARINGAL, STEPHANIE NICOLE",
+"FARAON, MARIA ERICKA JHENIA","GARCIA, CHRYSSANTHA ZOE","GARCIA, JODELYN, GAMBOA",
+"GARCIA, MADELYN, GAMBOA","GONZALES, GLAIZA MAE","MAGAHIS, ANN CATHLYN",
+"MARQUEZ, AKHIRA NORIENE L.","MEDRANO, RHEANETH, LATINA","NAVALES, SHANELLA, POLO",
+"NIVADURA, JAIRENE, TORRES","PEÑARUBIA, SHAINA, ROMASANTA","RIVADULLA, JEANAMAE, VALDEZ",
+"TOLENTINO, JERALYN HERNANDEZ","TOLENTINO, MICA, QUIMNO","ORCINO, RICH ANN NICOLE L."
+],
+"GRADE 5 RIGHTEOUS": [
+"BUÑALES, RAFAEL LUIS, MADERAZO","CUADRO, KOBY, CUARIO","DE CASTRO, FRANCIS CLYDE, ALEGRE",
+"DE CASTRO, MARCK ALDEN, DE CASTRO","DE LEON, KIAN KYLE, LENATO","GAMBOA, CRIS TERENCE, UMALI",
+"GARCHITORENA, MARCUS KRAMER, E.","LANDRITO, KIEHL BRIXSTER, MANDOCDOC","LINATO, JEROME, CARAAN",
+"MACARAIG, KIEL, PESITO","MACATANGAY, KHURT MARVIN, ATIENZA","MANALO, JUSTIN",
+"MEDRANO, LANCE NICO, MACARAIG","PUJADO, REYCHIE, HERNANDEZ","RAMILO, FRANZ ZEON, CLANOR",
+"ROSIMA, NIEL EIDERF, RANILLO","SALIMO, JEREMY, BAS","SILVA, MARLON JR, CALDA",
+"TAN, ANDREI DOMINIC, AMPARO","VERGARA, JARREN, QUINCE",
+"ALIM, JOYCE ANN","BALIGALA, SABRINA ALEXIS, SILVA","BEJASA, HEYLIE, MAIWAT",
+"COMIA, PRINCESS AMARAH, AGUILAR","CORONEL, SHIENALYN, LAYSA","DE GUZMAN, CAHZCIDY, BREQUILLO",
+"DE LA CRUZ, ALTHEA, BADURIA","DE RAMOS, CATHARINA FHAYE","DIMAUNAHAN, ALEXIS JM, INFANTE",
+"ESPIRITU, ASHLEY","GACES, SHEENA DAPHNIE, AREVALO","HIDALGO, JIECELLE, MARANAN",
+"INCIONG, ZIAMARA JANE, LINATO","LLANTOS, MAILEE, LAYAG","MACATANGAY, ERICH, BUSTAMANTE",
+"MERCADO, ANGELA, LANDICHO","MERCADO, VIENNA NECOL, LANDICHO","SADSAD, MA. ISABELLA, MANALO",
+"TADIOSA, LHIENEL, GUTIERREZ"
+],
+"GRADE 5 RESPECTFUL": [
+"AGUILAR, ED SHEERAN, NAPICOL","ABIAN, JOHN CEDRIC, LAVAGUEZ","ALEGRE, JARENZ, CORDEZ",
+"ARGAMOSA, JARRED B.","BALGIMINO, SEAN DAVID, IGNACIO","BARCELONA, GENESIS, HERCIA",
+"BILELA, SETH EZEKIEL, LOTERTE","DUDAS, ALJUR, MENDOZA","ESGUERRA, KAYIEL CASSIUS, AREVALO",
+"EVANGELISTA, JOHN JOBERT, TUTANES","HERNANDEZ, JHERICO, FERNANDEZ","LULON, JADEN REY, LARAQUEL",
+"MARCIAL, MATTHEW, ALDAY","MATALOG, RINNIEL, MACATANGAY","MENDOZA, JAIRO, FRONDA",
+"PAÑA, LIAMM, REMATADO","PEÑARUBIA, MARK ANDREW, R.","RAGASA, DRIX KENRYL, QUILINDIRINO",
+"RAMIREZ, MICHEAL ANGELO, NERPIO","VALLEJO, JOHN REY, PONCE",
+"ATIENZA, ZYRELLE, RIVERA","BALMES, ALTHEA MAE, DE CHAVEZ","CAPONPON, JONAS MAE, MEDINA",
+"CORTEZ, LANZELHET, CUYA","CUADRO, PRECIOUS AUBREY, SUAREZ","CUEVAS, MARIEL, MANSANADE",
+"FRANQUIA, LYSLIE ANN, MELANIO","GUNDA, ANGEL MAINE, MAGNAYE","INANO, DANICA MAY, AGUILAR",
+"MARTINEZ, ANGEL, TESTA","NADRES, JULIAN NICOLE, SALUDO","ORENCIO, PRECIOUS ALEISHA",
+"PANTILA, DANICA, AREVALO","RENEGADO, ANDREA KATE, BICO","SEBOC, XYREN, RAMIREZ",
+"SILVA, ELISHA SAMANTHA","SILVA, JONAIRA","VIBANDOR, SHARMAINE, PANTILA"
+],
+"GRADE 5 RADIANT": [
+"AGUILAR, AARON JASPER G.","BANOG, JORGE AISEE G.","BONCODIN, ZAM EMANUEL R.",
+"BRIONES, BENIDEC A.","CASPILLAN, MATTHEW M.","DE SILVA, XYEAN XYLER R.",
+"ESPIRITU, KURT ANDREW C.","HERMOSO, JACOB GABRIEL M.","LUNA, VIEL JACOB M.",
+"MACATANGAY, IREBEN RHYLIE GIFT A.","MAGBUHOS, EUWANE V.","MAGPANTAY, KEVIN D.",
+"MANALO, EDGAR ZOYIEN L.","VERGARA, ZAYNE NATHANIEL B.",
+"ALANO, MARTHENA ISABEL M.","ALUAN, JOHANNA KESIA A.","AMOGUEZ, GRAYCE MYAR M.",
+"ANI, XELESTINE JIA A.","BELEN, DIANDRA DENISSE D.","BRIONES, GIUSSEPHINE ELLENOR B.",
+"CARINGAL, RAIZEN KRISSHA U.","DANIEL, ANDREA LEE A.","DE SILVA, JESSICA M.",
+"DE TORRES, JULIANA MAE M.","DURAL, PRINCESS ALTHEA B.","ESCAMILLAS, MYCEL FRELYN M.",
+"JAVIER, WINRY YSABELLE","LAMPAUG, LEIGHRAH AASHI G.","LAVAQUEZ, ASHLEY S.",
+"MAGBUHOS, JILLIANE G.","MAGSINO, RIO SOPHIA J.","MARIKIT, PHOUNA R.",
+"MARINDA, CARAH GABRIELLE L.","MATIRA, REIAN KLEA E.","NUEVO, DYLAN KAZUMI C.",
+"OLLERO, LADY YARELLE L.","PEÑARANDA, MARY JEA M.","SADSAD, SOPHIA JYRELLE",
+"SILVA, ANGELA T.","SIMO, MARQUIZHA VENICE B.","TAMAYO, ALAINE M.",
+"UNTALAN, QUEENCESS SHAMIRA P.","VIERNES, MIKAELLA C."
+]
+};
+
+const MODS=[['reading1','ARAL READING 1'],['reading2','ARAL READING 2'],
+            ['math5a','MATH 5A'],['math5b','MATH 5B']];
+
+const $=id=>document.getElementById(id);
+const secSel=$('sectionSelect'), stuSel=$('studentName'), go=$('go');
+
+function init(){
+  secSel.innerHTML='<option value="">Select your section…</option>';
+  Object.keys(STUDENT_DATA).forEach(s=>{
+    const o=document.createElement('option');
+    o.value=s; o.textContent=`${s} (${STUDENT_DATA[s].length})`;
+    secSel.appendChild(o);
+  });
+  const lastSec=localStorage.getItem('aral_section');
+  if(lastSec && STUDENT_DATA[lastSec]){ secSel.value=lastSec; loadNames(lastSec); }
+}
+
+function loadNames(section){
+  stuSel.disabled=false;
+  stuSel.innerHTML='<option value="">Select your name…</option>';
+  [...STUDENT_DATA[section]].sort((a,b)=>a.localeCompare(b)).forEach(n=>{
+    const o=document.createElement('option');
+    o.value=n; o.textContent=n; stuSel.appendChild(o);
+  });
+  $('count').textContent=STUDENT_DATA[section].length+' students in this section';
+  $('status').style.display='none';
+  go.disabled=true;
+}
+
+function showStatus(name){
+  const done=JSON.parse(localStorage.getItem(`aral_completed_${name}`)||'{}');
+  const sc=JSON.parse(localStorage.getItem(`aral_scores_${name}`)||'{}');
+  const tags=MODS.map(([id,label])=>{
+    if(done[id]){
+      const r=sc[id];
+      return `<span class="tag lock">🔒 ${label}${r?` ${r.score}/${r.total}`:''}</span>`;
+    }
+    return `<span class="tag open">${label} — open</span>`;
+  }).join('');
+  const lockedCount=Object.keys(done).length;
+  $('status').style.display='block';
+  $('status').innerHTML=`<b>${name}</b><div class="tagline">${tags}</div>
+    ${lockedCount?'<div style="margin-top:8px;color:#e03131;font-weight:600">Locked assessments cannot be retaken. Only your teacher can reset them.</div>':''}`;
+}
+
+secSel.addEventListener('change',()=>{
+  if(!secSel.value) return;
+  localStorage.setItem('aral_section',secSel.value);
+  loadNames(secSel.value);
+});
+
+stuSel.addEventListener('change',()=>{
+  go.disabled=!stuSel.value;
+  if(stuSel.value) showStatus(stuSel.value);
+  else $('status').style.display='none';
+});
+
+go.addEventListener('click',()=>{
+  if(!secSel.value||!stuSel.value) return;
+  const name=stuSel.value;
+  const done=JSON.parse(localStorage.getItem(`aral_completed_${name}`)||'{}');
+  if(Object.keys(done).length &&
+     !confirm(`${name} already has finished assessments (locked).\n\nContinue as this student?`)) return;
+  localStorage.setItem('aral_section',secSel.value);
+  localStorage.setItem('aral_student',name);
+  location.href='index.html';
+});
+
+init();
+</script>
+</body>
+</html>
